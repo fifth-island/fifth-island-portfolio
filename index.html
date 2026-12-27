@@ -1,332 +1,233 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="prelaunch">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>João Victor Quintanilha</title>
-  <meta name="description" content="João Victor Quintanilha: software engineer building AI systems that turn raw signals (AR glasses, sensors, whale clicks) into software people use.">
+  <meta name="description" content="João Victor Quintanilha: software engineer turning raw signals (AR glasses, whale clicks, sensor streams) into software people use.">
   <meta property="og:title" content="João Victor Quintanilha">
-  <meta property="og:description" content="Software engineer · AI systems · physical AI & ML research">
+  <meta property="og:description" content="Software engineer · AI systems · a dive through my work, from today's job down to where it started.">
   <meta property="og:image" content="images/me.jpeg">
-  <meta name="theme-color" content="#070908">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23070908'/%3E%3Cpath d='M4 18h5l2-8 3 14 3-18 3 12 2-4h6' fill='none' stroke='%23cfff7f' stroke-width='2.4' stroke-linejoin='round' stroke-linecap='round'/%3E%3C/svg%3E">
+  <meta name="theme-color" content="#06202e">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231c6b98'/%3E%3Ccircle cx='7' cy='16' r='2.4' fill='%23fbf6e9'/%3E%3Ccircle cx='14' cy='16' r='2.4' fill='%23fbf6e9'/%3E%3Ccircle cx='21' cy='16' r='2.4' fill='%23ff6a3d'/%3E%3Ccircle cx='25' cy='16' r='2.4' fill='%23ff6a3d'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=Instrument+Sans:wght@400;500;600&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400;500;700&family=Atkinson+Hyperlegible+Next:wght@400;500;600;700&family=Doto:wght@900&family=Londrina+Solid:wght@900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
+  <script type="importmap">
+    { "imports": { "three": "./vendor/three.module.min.js", "three/addons/": "./vendor/addons/" } }
+  </script>
 </head>
 <body>
-  <a class="skip" href="#readme">Skip to content</a>
+  <a class="skip" href="#main">Skip to content</a>
+  <canvas id="sea" aria-hidden="true"></canvas>
+  <div class="scrim" aria-hidden="true"></div>
 
-  <header class="nav" id="nav">
-    <a class="prompt" href="#top" aria-label="Back to top"><span class="tilde">~/</span>joao<span class="caret" aria-hidden="true"></span></a>
-    <nav aria-label="Sections">
-      <a href="#readme">.readme</a>
-      <a href="#work">.work</a>
-      <a href="#research">.research</a>
-      <a href="#lab">.lab</a>
-      <a href="#projects">.projects</a>
-      <a href="#log">.log</a>
-      <a href="#contact">.contact</a>
+  <header class="bar">
+    <a class="mark" href="#surface">João Quintanilha</a>
+    <nav aria-label="Site">
+      <a href="joao_resume.pdf">Resume</a>
+      <button type="button" id="openConsole">Hydrophone</button>
+      <a href="#contact">Contact</a>
+      <button type="button" id="sound" aria-pressed="true">Sound on</button>
     </nav>
-    <button class="kbd-btn" id="openPalette" aria-label="Open command palette"><kbd>⌘</kbd><kbd>K</kbd></button>
   </header>
 
-  <!-- HERO -->
-  <section class="hero" id="top">
-    <canvas class="signal" id="signal" aria-hidden="true"></canvas>
-    <div class="hero-inner">
-      <p class="eyebrow mono"><span class="pulse" aria-hidden="true"></span>$ whoami</p>
-      <h1 class="hero-name">João Victor<br><span class="outline">Quintanilha</span></h1>
-      <p class="hero-line">I turn raw signals into software people use: <em>AR-glasses captures</em> into lab records, <em>whale clicks</em> into embeddings, <em>sensor streams</em> into dashboards.</p>
-      <ul class="status mono">
-        <li><b>now</b> Software Engineer, AI Integration @ Dimenso</li>
-        <li><b>paper</b> DCASE 2026 · sperm whale coda encoding</li>
-        <li><b>base</b> Boston, MA · from Goiânia, Brazil</li>
+  <aside class="gauge" aria-label="Depth">
+    <p class="readout"><span id="depth">0</span><small>m</small></p>
+    <p class="when" id="when">today</p>
+    <ol class="rail" id="rail"></ol>
+  </aside>
+
+  <main class="story" id="main">
+
+    <section class="stop intro" id="surface">
+      <img class="porthole" src="images/me.jpeg" alt="João Victor Quintanilha, smiling" width="160" height="160">
+      <h1>I’m João.<br><span>I turn raw signals into software people use.</span></h1>
+      <p class="note">AR-glasses captures become lab records. Whale clicks become embeddings. Sensor streams become dashboards. I’m a software engineer at Dimenso in Cambridge, Massachusetts, and I come from Goiânia, Brazil.</p>
+      <p class="row">
+        <a class="btn solid" href="joao_resume.pdf">Resume (PDF)</a>
+        <a class="btn" href="https://www.linkedin.com/in/joaoquintanilha/" target="_blank" rel="noopener">LinkedIn</a>
+        <a class="btn" href="https://github.com/fifth-island" target="_blank" rel="noopener">GitHub</a>
+      </p>
+      <p class="hint">This dive is my career, and depth is time. Scroll and the whale takes you down, from today’s job to where it started on the seafloor in 2014.</p>
+    </section>
+
+    <section class="stop" id="dimenso" style="--accent:#ff6a3d">
+      <p class="tag"><b>35 m</b><span>Feb 2026 – now</span><span>Cambridge, MA</span></p>
+      <h2>Dimenso</h2>
+      <p class="role">Software Engineer, AI Integration</p>
+      <p class="note">An AI copilot for wet labs. Smart glasses and a voice agent follow scientists through a protocol, and everything they capture becomes a record they can trust.</p>
+      <figure class="slate pipe">
+        <figcaption>From capture to record</figcaption>
+        <svg id="pipeline" viewBox="0 0 520 392" role="img" aria-labelledby="pipeTitle">
+          <title id="pipeTitle">AR glasses, cameras and files, and a voice agent feed an append-only event log. A step attribution engine places every capture on the protocol step it happened in, and that fills protocol steps, AI reports and the registry. Step state flows back to the voice agent.</title>
+        </svg>
+      </figure>
+      <p class="note">Every photo, clip, OCR read and table lands on the protocol step it happened in. An append-only event log and interval matching do that, with capture times recovered from EXIF when they are missing.</p>
+      <div class="pair">
+        <p class="slate"><b>128k</b><span>tokens per report fill, with truncation checks and retry</span></p>
+        <p class="slate"><b>4–8 h</b><span>lab sessions the agents stay reliable through</span></p>
+      </div>
+      <p class="note small"><b>Agents in production.</b> The workspace agent drafts protocols from recorded sessions and fills registry tables from photos of instrument printouts, Word and Excel files.</p>
+      <p class="note small"><b>Three surfaces, one state.</b> A LiveKit voice agent, the AR glasses and a desktop console stay in sync over WebSockets. The agent narrates each step from summaries written ahead of time.</p>
+      <p class="note small"><b>With customers every week.</b> I onboard pilot biotech labs and turn their feedback into scoped specs. One lab moved off Benchling with its original IDs intact.</p>
+    </section>
+
+    <section class="stop" id="research" style="--accent:#9ff5d0">
+      <p class="tag"><b>120 m</b><span>2026</span><span>DCASE 2026 Workshop, co-first author</span></p>
+      <h2>What can a coda tell us?</h2>
+      <p class="note">Sperm whales talk in codas: short bursts of clicks. We built DCCE, an encoder that reads a coda’s rhythm and its spectrum separately, then fuses the two.</p>
+      <figure class="slate meter">
+        <figcaption>Coda-type macro-F1, higher is better</figcaption>
+        <p class="lvl" style="--v:72.2%"><span>Best frozen foundation model</span><b>0.722</b></p>
+        <p class="lvl best" style="--v:86.5%"><span>DCCE</span><b>0.865</b></p>
+      </figure>
+      <div class="slate player">
+        <p class="label">Play a coda. The whale answers.</p>
+        <div class="types" id="codaTypes" role="group" aria-label="Coda type"></div>
+        <svg id="codaDots" viewBox="0 0 300 36" role="img" aria-label="Rhythm of the selected coda"></svg>
+        <p class="fine">Synthesised clicks with illustrative timing, not field recordings.</p>
+      </div>
+      <div class="pair">
+        <p class="slate"><b>1,383</b><span>codas from the Dominica Sperm Whale Project</span></p>
+        <p class="slate"><b>22</b><span>coda types across 3 social units</span></p>
+      </div>
+      <p class="row">
+        <a class="btn solid" href="https://dcce-research-site.vercel.app/" target="_blank" rel="noopener">Paper and results</a>
+        <a class="btn" href="https://github.com/fifth-island/dual_channel_contrastive_encoding_for_whales_understanding" target="_blank" rel="noopener">Code</a>
+      </p>
+    </section>
+
+    <section class="stop" id="tesla" style="--accent:#ff5a4a">
+      <p class="tag"><b>280 m</b><span>Sep – Dec 2025</span><span>Austin, TX</span></p>
+      <h2>Tesla</h2>
+      <p class="role">Software Engineer Intern, Infrastructure</p>
+      <p class="note">A React and .NET Core platform for commissioning workflows across Tesla’s industrial infrastructure projects. Keep scrolling and the units on the shelf come online one by one.</p>
+      <div class="pair">
+        <p class="slate"><b>200+</b><span>engineers and managers using it</span></p>
+        <p class="slate"><b>27+</b><span>REST APIs at over 80% test coverage</span></p>
+        <p class="slate"><b>100k+</b><span>records in normalised SQL Server</span></p>
+        <p class="slate"><b>20k</b><span>lines refactored into React components</span></p>
+      </div>
+    </section>
+
+    <section class="stop" id="dlr" style="--accent:#8ec5ff">
+      <p class="tag"><b>450 m</b><span>Jun – Aug 2025</span><span>Braunschweig, Germany</span></p>
+      <h2>German Aerospace Center</h2>
+      <p class="role">DLR · Software Engineer Intern</p>
+      <p class="note">Semantic search and RAG retrieval for a visual analytics application used by research analysts.</p>
+      <div class="pair">
+        <p class="slate"><b>+35%</b><span>search accuracy with pgvector ANN</span></p>
+        <p class="slate"><b>12k+</b><span>documents, retrieved across languages</span></p>
+      </div>
+      <p class="note small">REST APIs shipped through GitHub Actions, and exploration dashboards in React and MUI.</p>
+    </section>
+
+    <section class="stop" id="tufts" style="--accent:#6fb1ff">
+      <p class="tag"><b>700 m</b><span>2019 – 2026</span><span>Medford, MA</span></p>
+      <h2>Seven years at Tufts</h2>
+      <p class="role">B.S. Computer Science and Biology · M.S. Data Analytics</p>
+      <div class="pair">
+        <p class="slate"><b>3.96</b><span>GPA in the master’s</span></p>
+        <p class="slate"><b>2 of 1,200</b><span>Outstanding Graduate Scholarship Award</span></p>
+        <p class="slate"><b>1st</b><span>Technical Excellence at Hi!ckathon Paris, with a groundwater model at 69% F1</span></p>
+        <p class="slate"><b>20 of 500</b><span>selected for the ACM Summer School in Ioannina</span></p>
+      </div>
+      <ul class="ribbons" aria-label="Honors and scholarships">
+        <li>Honos Civicus</li><li>Palantir Tech Scholar</li><li>Pegasystems Scholar</li><li>SHPE Scholar</li><li>BRASA Scholar</li><li>Tisch Scholar</li><li>GFF Scholar</li><li>ACM Fellow</li>
       </ul>
-      <div class="hero-cta">
-        <a class="btn solid" href="joao_resume.pdf" download>Resume ↓</a>
-        <a class="btn" href="https://github.com/fifth-island" target="_blank" rel="noopener">GitHub ↗</a>
-        <a class="btn ghost" href="#work">See the work</a>
+      <p class="note small">Along the way: the first agent-based model of household water use in Karachi, and deep learning at supercomputer scale at Argonne National Laboratory.</p>
+    </section>
+
+    <section class="stop" id="specimens" style="--accent:#ff9ecb">
+      <p class="tag"><b>900 m</b><span>2016 – 2026</span><span>18 builds</span></p>
+      <h2>Caught on the way down</h2>
+      <p class="note">Each project is one of the creatures in the shoal: point at a card and its creature lights up. Open one for the pictures, the numbers and the links.</p>
+      <div class="kinds" id="kinds" role="group" aria-label="Kind of project"></div>
+      <div class="jar" id="jar"></div>
+    </section>
+
+    <section class="stop" id="crossings" style="--accent:#ffc53d">
+      <p class="tag"><b>1,200 m</b><span>2017 – 2021</span><span>São Paulo · Bremen</span></p>
+      <h2>First crossings</h2>
+      <p class="note">The wreck is a Bremen cog, after the city where I was a research assistant. These were my first jobs, in Brazil and in Germany.</p>
+      <ul class="log">
+        <li><b>2021</b><span><strong>Research Assistant, HSB</strong>Bremen, Germany</span></li>
+        <li><b>2020</b><span><strong>Data Analyst Intern, AB InBev</strong>São Paulo, Brazil</span></li>
+        <li><b>2017</b><span><strong>Sales Representative, Liaison America</strong>Where I learned to sell what I build</span></li>
+      </ul>
+      <div class="pair">
+        <p class="slate"><b>5</b><span>countries I have built in</span></p>
+        <p class="slate"><b>2019</b><span>the year I moved to Boston</span></p>
       </div>
-    </div>
-    <p class="hero-hint mono" aria-hidden="true">move the cursor to bring the signal into focus</p>
-  </section>
+    </section>
 
-  <!-- README -->
-  <section class="section readme" id="readme">
-    <div class="wrap">
-      <header class="sec-head"><span class="mono idx">01</span><h2>.readme</h2><span class="rule"></span></header>
-      <div class="readme-grid">
-        <figure class="portrait reveal">
-          <img src="images/me.jpeg" alt="João Victor Quintanilha smiling, wearing a Limites t-shirt" width="721" height="721" loading="lazy">
-          <figcaption class="mono">fig. 1 · the human behind the commits</figcaption>
-        </figure>
-        <div class="readme-copy reveal">
-          <p class="lede">I started as a graphic designer, became a software engineer, and found my edge in data and AI.</p>
-          <p>I grew up in Goiânia, Brazil, where a technical design program at SENAI taught me to care about how things look and feel. As a teenager I was turning plastic bags into upholstery foam and lecturing about it at U.S. universities. I came to Boston for <a href="https://www.tufts.edu" target="_blank" rel="noopener">Tufts</a>, studied Computer Science <i>and</i> Biology, then a Master's in Data Analytics, and built things in Brazil, Germany, France, Greece and the U.S. along the way.</p>
-          <p>Today I'm a software engineer at <b>Dimenso</b>, building the AI behind a lab copilot: smart glasses and a voice agent that follow scientists through their protocols, and the systems that turn what they capture into clean, trustworthy records. On the side, I co-wrote a paper on how sperm whales encode identity in their clicks, mentor robotics teams back home, and build the apps I use to train for CrossFit.</p>
-          <p class="mono small">design eye · engineering hands · data brain</p>
-          <dl class="stats">
-            <div><dt>GPA, M.S.</dt><dd data-count="3.96" data-dec="2">3.96</dd></div>
-            <div><dt>Outstanding grad award</dt><dd>top <span data-count="2">2</span>/1,200</dd></div>
-            <div><dt>countries built in</dt><dd data-count="5">5</dd></div>
-            <div><dt>hackathon finish</dt><dd>1<sup>st</sup></dd></div>
-          </dl>
-        </div>
+    <section class="stop" id="plastisseiro" style="--accent:#5fd6c4">
+      <p class="tag"><b>1,600 m</b><span>2016</span><span>Goiânia, Brazil</span></p>
+      <h2>Plastisseiro</h2>
+      <p class="note">As a teenager I turned plastic bags and cups into upholstery foam: pillow filling made from recycled polypropylene and polystyrene that dust mites can’t live in.</p>
+      <div class="pair">
+        <p class="slate"><b>4th of 300</b><span>Innovative Solution, WorldSkills Brazil</span></p>
+        <p class="slate"><b>2</b><span>lectures at U.S. universities about it</span></p>
       </div>
-      <div class="marquee mono" aria-label="Honors and scholarships">
-        <div class="marquee-track" id="honors"></div>
-      </div>
-    </div>
-  </section>
+      <p class="row"><a class="btn" href="https://github.com/fifth-island/portfolio-data/blob/main/plastisseiro_portfolio.pdf" target="_blank" rel="noopener">Portfolio PDF</a></p>
+    </section>
 
-  <!-- WORK -->
-  <section class="section work" id="work">
-    <div class="wrap">
-      <header class="sec-head"><span class="mono idx">02</span><h2>.work</h2><span class="rule"></span></header>
+    <section class="stop" id="origin" style="--accent:#ffd08a">
+      <p class="tag"><b>2,000 m</b><span>2014</span><span>Goiânia, Brazil</span></p>
+      <h2>Where it started</h2>
+      <p class="note">A graphic design program at SENAI taught me to care about how things look and feel. I became a software engineer, and found my edge in data and AI.</p>
+      <p class="motto">Design eye. Engineering hands. Data brain.</p>
+      <p class="note small"><b>I still go back.</b> Since 2023 I mentor 25 students in FIRST robotics in Goiânia. The younger team took first place in Robot Design at the national tournament.</p>
+    </section>
 
-      <article class="feature reveal">
-        <div class="feature-top">
-          <div>
-            <p class="mono kicker">Feb 2026 – present · Cambridge, MA</p>
-            <h3>Dimenso <span class="dim">/ Software Engineer, AI Integration</span></h3>
-            <p class="feature-sub">An AI copilot for wet labs: AR smart glasses and a voice agent guide scientists step by step, while everything they capture becomes structured, attributable data.</p>
-          </div>
-          <a class="btn small" href="https://dimenso.ai" target="_blank" rel="noopener">dimenso.ai ↗</a>
-        </div>
+    <section class="stop last" id="contact" style="--accent:#ff6a3d">
+      <p class="tag"><b>seafloor</b><span>the mailbox is open</span></p>
+      <h2>You reached the bottom. Write to me.</h2>
+      <p class="mail"><a href="mailto:joaoquintanilha2018@gmail.com" id="email">joaoquintanilha2018@gmail.com</a></p>
+      <p class="row">
+        <button type="button" class="btn solid" id="copy">Copy email</button>
+        <a class="btn" href="https://www.linkedin.com/in/joaoquintanilha/" target="_blank" rel="noopener">LinkedIn</a>
+        <a class="btn" href="https://github.com/fifth-island" target="_blank" rel="noopener">GitHub</a>
+        <a class="btn" href="joao_resume.pdf">Resume (PDF)</a>
+      </p>
+      <details class="note kit">
+        <summary>What I dive with</summary>
+        <dl id="kit"></dl>
+      </details>
+      <p class="row"><button type="button" class="btn ghost" id="up">Back to the surface</button></p>
+      <p class="foot">© 2026 João Victor Quintanilha. Hand-written HTML, CSS and JavaScript. The sea is modelled in code with three.js.</p>
+    </section>
+  </main>
 
-        <figure class="pipeline" aria-label="Diagram of the capture-to-record pipeline">
-          <svg id="pipeline" viewBox="0 0 960 230" role="img">
-            <title>Glasses, cameras and voice feed an append-only event log, which an attribution engine turns into protocol steps, reports and registry records.</title>
-          </svg>
-        </figure>
-
-        <ul class="wins">
-          <li><b>Production AI agents.</b> The workspace agent drafts protocols from recorded sessions and fills registry tables from photos of instrument printouts, Word and Excel files.</li>
-          <li><b>Real-time voice agent.</b> Kept protocol state in sync across a LiveKit voice agent, AR glasses and a desktop console over WebSockets; the agent narrates each step from pre-generated summaries.</li>
-          <li><b>Provenance engine.</b> Every photo, clip, OCR read and table lands on the protocol step it happened in, via an append-only event log, interval-overlap matching and EXIF/filename capture-time recovery.</li>
-          <li><b>LLM reliability.</b> Streamed output, truncation checks with retry and priority input budgeting for 4–8 hour sessions; report filling scaled to 128k tokens.</li>
-          <li><b>Customers, directly.</b> Walkthroughs and onboarding with pilot biotech labs, feedback turned into scoped specs and shipped in weekly rounds, including a migration off Benchling with original IDs intact.</li>
-        </ul>
-      </article>
-
-      <div class="roles">
-        <article class="role reveal">
-          <p class="mono kicker">Sep – Dec 2025 · Austin, TX</p>
-          <h3>Tesla <span class="dim">/ Software Engineer Intern, Infrastructure</span></h3>
-          <p>A React + .NET Core developer platform for commissioning workflows across Tesla's industrial infrastructure projects.</p>
-          <dl class="mini">
-            <div><dd>200+</dd><dt>engineers & managers using it</dt></div>
-            <div><dd>27+</dd><dt>REST APIs, 80%+ test coverage</dt></div>
-            <div><dd>100k+</dd><dt>records in normalised SQL Server</dt></div>
-            <div><dd>20k</dd><dt>lines refactored into React components</dt></div>
-          </dl>
-        </article>
-        <article class="role reveal">
-          <p class="mono kicker">Jun – Aug 2025 · Braunschweig, Germany</p>
-          <h3>German Aerospace Center <span class="dim">/ DLR · SWE Intern</span></h3>
-          <p>Semantic search and RAG retrieval for a visual analytics web application used by research analysts.</p>
-          <dl class="mini">
-            <div><dd>+35%</dd><dt>search accuracy with pgvector ANN</dt></div>
-            <div><dd>12k+</dd><dt>documents, multilingual retrieval</dt></div>
-            <div><dd>CI/CD</dd><dt>REST APIs via GitHub Actions</dt></div>
-            <div><dd>React</dd><dt>+ MUI exploration dashboards</dt></div>
-          </dl>
-        </article>
-      </div>
-    </div>
-  </section>
-
-  <!-- RESEARCH -->
-  <section class="section research" id="research">
-    <div class="wrap">
-      <header class="sec-head"><span class="mono idx">03</span><h2>.research</h2><span class="rule"></span></header>
-      <div class="research-grid">
-        <div class="research-copy reveal">
-          <p class="mono kicker">DCASE 2026 Workshop · co-first author</p>
-          <h3>What can a coda tell us?</h3>
-          <p>Sperm whales talk in <b>codas</b>: short bursts of clicks. Their <i>rhythm</i> (the gaps between clicks) and their <i>spectrum</i> (the texture of each click) may carry different information. We built <b>DCCE</b>, a dual-channel contrastive encoder that reads the two separately before fusing them: a GRU over inter-click intervals and a CNN over log-mel spectrograms.</p>
-          <p>On 1,383 codas from the Dominica Sperm Whale Project, DCCE beat frozen bioacoustic foundation models (WhAM, AVES, BirdNET) at coda-type classification, and date-held-out tests exposed how much recording conditions inflate random-split scores.</p>
-          <dl class="mini wide">
-            <div><dd>0.865</dd><dt>coda-type macro-F1 (vs 0.722 best frozen FM)</dt></div>
-            <div><dd>1,383</dd><dt>codas · 3 social units · 22 types</dt></div>
-          </dl>
-          <div class="row">
-            <a class="btn small" href="https://dcce-research-site.vercel.app/" target="_blank" rel="noopener">Paper & results ↗</a>
-            <a class="btn small ghost" href="https://github.com/fifth-island/dual_channel_contrastive_encoding_for_whales_understanding" target="_blank" rel="noopener">Code ↗</a>
-          </div>
-        </div>
-
-        <div class="coda reveal" id="coda">
-          <div class="coda-head mono">
-            <span>coda player</span>
-            <div class="coda-types" role="group" aria-label="Choose a coda type"></div>
-          </div>
-          <div class="channel">
-            <p class="mono label">rhythm channel · inter-click intervals</p>
-            <canvas class="rhythm" aria-hidden="true"></canvas>
-          </div>
-          <div class="channel">
-            <p class="mono label">spectral channel · log-mel (illustrative)</p>
-            <canvas class="spectral" aria-hidden="true"></canvas>
-          </div>
-          <div class="channel fuse">
-            <p class="mono label">fused embedding · codas cluster by type</p>
-            <canvas class="embed" aria-hidden="true"></canvas>
-          </div>
-          <div class="coda-foot">
-            <button class="btn small solid" id="playCoda">▶ Play coda</button>
-            <p class="mono tiny">Synthesised clicks with illustrative timing, not field recordings.</p>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- LAB -->
-  <section class="section lab" id="lab">
-    <div class="wrap">
-      <header class="sec-head"><span class="mono idx">04</span><h2>.lab</h2><span class="rule"></span><span class="mono live"><i></i>in progress</span></header>
-      <div class="lab-intro reveal">
-        <div>
-          <p class="mono kicker">FORM · my training journal · since Sep 2026</p>
-          <h3>I treat my own training as a dataset.</h3>
-        </div>
-        <div class="lab-lede">
-          <p>Every CrossFit session I do goes into <b>FORM</b>, a training journal I built and use daily. It doesn't just store workouts: it labels them, measures them, ranks each one against my recent baseline, grades every week out of 100, and writes next week's plan from whatever the data says was missing.</p>
-          <p>It's the same way I approach engineering problems: decide what counts, measure it honestly, and let the evidence pick the next move.</p>
-          <div class="row">
-            <a class="btn solid" href="https://form-training-journal.vercel.app/#insights" target="_blank" rel="noopener">Open the live dashboard ↗</a>
-            <a class="btn" href="https://form-training-journal.vercel.app/#insights/weekly" target="_blank" rel="noopener">Weekly reviews ↗</a>
-            <a class="btn ghost" href="https://form-training-journal.vercel.app/#insights/rankings" target="_blank" rel="noopener">Session rankings ↗</a>
-          </div>
-        </div>
-      </div>
-
-      <ol class="method reveal">
-        <li><span class="mono n">01</span><b>Capture</b><p>Paste the gym's whiteboard; a deterministic parser drafts the session. Nothing counts until I confirm it.</p></li>
-        <li><span class="mono n">02</span><b>Label</b><p>Each of 76 movements maps to the muscles it trains (direct, primary, secondary) and one of 10 movement patterns.</p></li>
-        <li><span class="mono n">03</span><b>Measure</b><p>Exposure points per muscle (2 / 1 / 0.5, capped per session) and session demand from RPE × minutes, or a labeled estimate.</p></li>
-        <li><span class="mono n">04</span><b>Rank</b><p>Every session against the median of the ten before it; every lift against my heaviest earlier entry.</p></li>
-        <li><span class="mono n">05</span><b>Review</b><p>A weekly score out of 100, with what went well, what to improve and which muscles or patterns were missing.</p></li>
-        <li><span class="mono n">06</span><b>Plan</b><p>Next week's accessory blocks are generated from the deficits, then checked for follow-through.</p></li>
-        <li class="next"><span class="mono n">07</span><b>Model</b><p>Next: once enough clean weeks exist, move from rules to statistics and machine learning.</p></li>
-      </ol>
-
-      <div class="lab-charts">
-        <figure class="chart-card reveal">
-          <figcaption><span class="mono kicker">session demand · all 22 sessions</span><span class="mono tiny"><span id="labAsOf"></span> · <a href="https://form-training-journal.vercel.app/#insights" target="_blank" rel="noopener">live data ↗</a></span></figcaption>
-          <svg id="demandChart" role="img" aria-label="Bar chart of session demand for 22 sessions, each compared with the median of the ten sessions before it"></svg>
-          <p class="mono legend"><span><i class="sw bar"></i>session demand</span><span><i class="sw line"></i>median of the 10 before</span><span><i class="sw hot"></i>harder than usual</span></p>
-        </figure>
-        <figure class="chart-card reveal">
-          <figcaption><span class="mono kicker">weekly score · out of 100</span></figcaption>
-          <svg id="weekChart" role="img" aria-label="Stacked bar chart of weekly scores: 57, 70, 82, 74 and 81"></svg>
-          <p class="mono legend" id="weekLegend"></p>
-        </figure>
-      </div>
-
-      <div class="lab-foot">
-        <div class="rules reveal">
-          <p class="mono kicker">rules the data has to follow</p>
-          <ul class="mono">
-            <li>unknown loads stay <code>null</code>, never guessed</li>
-            <li>unconfirmed or skipped entries never count</li>
-            <li>a baseline needs at least 3 earlier sessions</li>
-            <li>plans made after the fact are labeled hindsight</li>
-            <li>exposure points are not called hypertrophy sets</li>
-          </ul>
-        </div>
-        <div class="next-steps reveal">
-          <p class="mono kicker">where it's going</p>
-          <p>The rules are deliberately simple so the data stays trustworthy while it grows. With a few months of sessions, the plan is to test what actually drives a strong week, fit progression curves for each lift, estimate fatigue and readiness from session RPE, relate training exposure to body-composition scans, and eventually let a model suggest the next session.</p>
-          <dl class="mini">
-            <div><dd>22</dd><dt>sessions logged so far</dt></div>
-            <div><dd>38</dd><dt>unit tests on the scoring rules</dt></div>
-            <div><dd>0</dd><dt>dependencies: hand-built SVG charts</dt></div>
-            <div><dd>daily</dd><dt>it's the app I actually log in</dt></div>
-          </dl>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- PROJECTS -->
-  <section class="section projects" id="projects">
-    <div class="wrap">
-      <header class="sec-head"><span class="mono idx">05</span><h2>.projects</h2><span class="rule"></span></header>
-      <div class="filters mono" role="group" aria-label="Filter projects" id="filters"></div>
-      <div class="grid" id="grid"></div>
-      <aside class="gh reveal" id="gh" hidden>
-        <p class="mono kicker">live from github.com/fifth-island · recently pushed</p>
-        <ul id="ghList"></ul>
-      </aside>
-    </div>
-  </section>
-
-  <!-- LOG -->
-  <section class="section log" id="log">
-    <div class="wrap">
-      <header class="sec-head"><span class="mono idx">06</span><h2>.log</h2><span class="rule"></span></header>
-      <p class="mono cmd">$ git log --graph --all <span class="dim">--author="João"</span></p>
-      <div class="lanes mono" id="lanes"></div>
-      <div class="gitlog" id="gitlog"></div>
-    </div>
-  </section>
-
-  <!-- STACK -->
-  <section class="section stack" id="stack">
-    <div class="wrap">
-      <header class="sec-head"><span class="mono idx">07</span><h2>.stack</h2><span class="rule"></span></header>
-      <div class="stack-grid" id="stackGrid"></div>
-    </div>
-  </section>
-
-  <!-- CONTACT -->
-  <section class="contact" id="contact">
-    <div class="wrap">
-      <p class="mono kicker">08 → you</p>
-      <h2 class="contact-head" id="ctaHeading">Let's build together?</h2>
-      <div class="contact-row">
-        <button class="btn solid big" id="copyEmail" data-email="joaoquintanilha2018@gmail.com">✉ <span>joaoquintanilha2018@gmail.com</span></button>
-        <a class="btn big" href="https://www.linkedin.com/in/joaoquintanilha/" target="_blank" rel="noopener">LinkedIn ↗</a>
-        <a class="btn big" href="https://github.com/fifth-island" target="_blank" rel="noopener">GitHub ↗</a>
-        <a class="btn big" href="joao_resume.pdf" download>Resume ↓</a>
-      </div>
-      <p class="mono small toast" id="toast" role="status" aria-live="polite"></p>
-    </div>
-    <footer class="foot mono">
-      <span>© <span id="year">2026</span> João Victor Quintanilha</span>
-      <span>hand-written HTML, CSS & JS · no frameworks · <a href="https://github.com/fifth-island/fifth-island-portfolio" target="_blank" rel="noopener">source</a></span>
-    </footer>
-  </section>
-
-  <!-- PROJECT MODAL -->
-  <div class="modal" id="modal" hidden>
-    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="mTitle">
-      <button class="modal-x" id="mClose" aria-label="Close">×</button>
-      <div class="m-media" id="mMedia"></div>
-      <div class="m-body">
-        <p class="mono kicker" id="mContext"></p>
-        <h3 id="mTitle"></h3>
-        <p class="m-award mono" id="mAward" hidden></p>
-        <p id="mBody"></p>
-        <dl class="mini" id="mMetrics"></dl>
-        <div class="tags mono" id="mTags"></div>
-        <div class="row" id="mLinks"></div>
-      </div>
+  <div class="launch" id="launch">
+    <p class="corner left">hydrophone 01 · standby</p>
+    <p class="corner right">Boston, MA · 0 m</p>
+    <canvas class="wave" id="wave" aria-hidden="true"></canvas>
+    <div class="launch-inner">
+      <p class="launch-name">João Quintanilha</p>
+      <p class="launch-sub">software engineer · signals into software</p>
+      <button type="button" class="drop" id="drop">
+        <strong>Drop the hydrophone</strong>
+        <span>press to listen · what answers is my career</span>
+      </button>
+      <button type="button" class="skip-launch" id="skip">skip the listening</button>
     </div>
   </div>
 
-  <!-- COMMAND PALETTE -->
-  <div class="palette" id="palette" hidden>
-    <div class="palette-card" role="dialog" aria-modal="true" aria-label="Command palette">
-      <div class="palette-input mono"><span>›</span><input id="pInput" placeholder="type a command: projects, resume, coda…" autocomplete="off" spellcheck="false" aria-controls="pList"></div>
-      <ul id="pList" role="listbox"></ul>
-      <p class="mono tiny palette-hint">↑↓ to move · enter to run · esc to close</p>
-    </div>
+  <div class="strip" id="strip" role="status" aria-live="polite">
+    <canvas id="trace" width="520" height="56" aria-hidden="true"></canvas>
+    <p id="status">lowering hydrophone</p>
   </div>
+
+  <aside class="console" id="console" hidden aria-label="Hydrophone console">
+    <header><span>hydrophone · channel 1</span><button type="button" id="closeConsole" aria-label="Close console">×</button></header>
+    <div class="out" id="out"></div>
+    <form id="cmd"><label for="line">›</label><input id="line" autocomplete="off" spellcheck="false" placeholder="type help"></form>
+  </aside>
+
+  <dialog class="sheet" id="sheet" aria-label="Project"></dialog>
 
   <script type="module" src="js/main.js"></script>
 </body>
