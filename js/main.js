@@ -46,6 +46,14 @@ function progress() {
 }
 let through = 0;
 
+sections.slice(0, -1).forEach((el, i) => {
+  const next = STOPS[i + 1], mark = document.createElement('p');
+  mark.className = 'descent';
+  mark.setAttribute('aria-hidden', 'true');
+  mark.innerHTML = next.depth === STOPS[i].depth ? '<span>along the seafloor</span>' : `<span>descending to</span><b>${next.depth.toLocaleString('en-US')} m</b>`;
+  el.append(mark);
+});
+
 const rail = $('#rail');
 rail.innerHTML = STOPS.map((s) => `<li><a href="#${s.id}"><span>${esc(s.label)}</span></a></li>`).join('');
 const dots = [...rail.querySelectorAll('a')];
@@ -146,20 +154,27 @@ drawCoda();
 /* -------------------------------------------------- capture → record diagram */
 
 // Dimenso's pipeline, laid out top to bottom like the dive: three sources, the event log, step attribution,
-// three places the result goes, and step state flowing back to the voice agent.
-(function pipeline() {
-  const svg = $('#pipeline'), NS = 'http://www.w3.org/2000/svg';
-  const W = 164, H = 50, col = (i) => i * (W + 14);
+// three places the result goes, and step state flowing back to the voice agent. It is drawn twice over: roomy
+// on wide screens, and re-set with shorter lines on narrow ones so the lettering stays readable.
+function drawPipeline() {
+  const svg = $('#pipeline'), NS = 'http://www.w3.org/2000/svg', tight = sheet.matches;
+  svg.replaceChildren(svg.querySelector('title'));
+  const W = tight ? 108 : 164, gap = tight ? 8 : 14, H = tight ? 62 : 50, MID = 50;
+  const col = (i) => i * (W + gap), full = 3 * W + 2 * gap;
+  const mid = tight ? { x: 18, w: 250 } : { x: 96, w: 300 };
+  const rows = tight ? [4, 130, 226, 336] : [4, 118, 220, 334];
+  const pad = tight ? 10 : 13;
   const nodes = [
-    { id: 'glasses', x: col(0), y: 4, w: W, t: 'AR glasses', s: 'photos · clips · steps' },
-    { id: 'cams', x: col(1), y: 4, w: W, t: 'cameras + files', s: 'OCR · tables · printouts' },
-    { id: 'voice', x: col(2), y: 4, w: W, t: 'voice agent', s: 'LiveKit · narrates steps' },
-    { id: 'log', x: 96, y: 118, w: 300, t: 'event log', s: 'append-only · who, what, when', hot: true },
-    { id: 'attr', x: 96, y: 220, w: 300, t: 'step attribution', s: 'interval overlap · EXIF capture time', hot: true },
-    { id: 'steps', x: col(0), y: 334, w: W, t: 'protocol steps', s: 'every capture placed' },
-    { id: 'reports', x: col(1), y: 334, w: W, t: 'AI reports', s: 'Claude · 128k-token fill' },
-    { id: 'registry', x: col(2), y: 334, w: W, t: 'registry', s: 'multi-tenant records' },
+    { id: 'glasses', x: col(0), y: rows[0], w: W, h: H, t: 'AR glasses', s: tight ? ['photos · clips', 'and steps'] : ['photos · clips · steps'] },
+    { id: 'cams', x: col(1), y: rows[0], w: W, h: H, t: tight ? 'cameras, files' : 'cameras + files', s: tight ? ['OCR · tables', 'printouts'] : ['OCR · tables · printouts'] },
+    { id: 'voice', x: col(2), y: rows[0], w: W, h: H, t: 'voice agent', s: tight ? ['LiveKit', 'narrates steps'] : ['LiveKit · narrates steps'] },
+    { id: 'log', x: mid.x, y: rows[1], w: mid.w, h: MID, t: 'event log', s: ['append-only · who, what, when'], hot: true },
+    { id: 'attr', x: mid.x, y: rows[2], w: mid.w, h: MID, t: 'step attribution', s: [tight ? 'interval overlap · EXIF time' : 'interval overlap · EXIF capture time'], hot: true },
+    { id: 'steps', x: col(0), y: rows[3], w: W, h: H, t: 'protocol steps', s: tight ? ['every capture', 'placed'] : ['every capture placed'] },
+    { id: 'reports', x: col(1), y: rows[3], w: W, h: H, t: 'AI reports', s: tight ? ['Claude · 128k', 'token fill'] : ['Claude · 128k-token fill'] },
+    { id: 'registry', x: col(2), y: rows[3], w: W, h: H, t: 'registry', s: tight ? ['multi-tenant', 'records'] : ['multi-tenant records'] },
   ];
+  svg.setAttribute('viewBox', `0 0 ${full} ${rows[3] + H + 4}`);
   const by = Object.fromEntries(nodes.map((n) => [n.id, n]));
   const el = (name, attrs, parent = svg) => {
     const e = document.createElementNS(NS, name);
@@ -170,7 +185,7 @@ drawCoda();
   // a wire from the bottom of one node to the top of another; `at` is where along the wide node it lands
   const wire = (from, to, at) => {
     const a = by[from], b = by[to];
-    const x1 = a.w > W ? a.x + a.w * at : a.x + a.w / 2, y1 = a.y + H;
+    const x1 = a.w > W ? a.x + a.w * at : a.x + a.w / 2, y1 = a.y + a.h;
     const x2 = b.w > W ? b.x + b.w * at : b.x + b.w / 2, y2 = b.y, my = (y1 + y2) / 2;
     return el('path', { class: 'wire', d: `M${x1},${y1} C${x1},${my} ${x2},${my} ${x2},${y2}` });
   };
@@ -178,21 +193,28 @@ drawCoda();
     wire('glasses', 'log', 0.2), wire('cams', 'log', 0.5), wire('voice', 'log', 0.8), wire('log', 'attr', 0.5),
     wire('attr', 'steps', 0.2), wire('attr', 'reports', 0.5), wire('attr', 'registry', 0.8),
   ];
-  const back = el('path', { class: 'wire back', d: `M${by.attr.x + by.attr.w},${by.attr.y + H / 2} C524,${by.attr.y + H / 2} 528,120 ${by.voice.x + W - 22},${by.voice.y + H}` });
-  el('text', { class: 'sub', x: 408, y: 190 }).textContent = 'step state goes';
-  el('text', { class: 'sub', x: 408, y: 203 }).textContent = 'back to the agent';
+  const ay = by.attr.y + MID / 2, ax = by.attr.x + by.attr.w, vx = by.voice.x + W - (tight ? 14 : 22), vy = by.voice.y + H;
+  const back = el('path', { class: 'wire back', d: `M${ax},${ay} C${full + (tight ? -6 : 4)},${ay} ${full + (tight ? -2 : 8)},${rows[1]} ${vx},${vy}` });
+  // on wide screens the dashed wire is labelled in place; on narrow ones a line under the diagram explains it
+  $('#pipeKey').hidden = !tight;
+  if (!tight) {
+    el('text', { class: 'sub', x: 408, y: 190 }).textContent = 'step state goes';
+    el('text', { class: 'sub', x: 408, y: 203 }).textContent = 'back to the agent';
+  }
   for (const n of nodes) {
-    const g = el('g', { class: 'node' + (n.hot ? ' hot' : '') });
-    el('rect', { x: n.x, y: n.y, width: n.w, height: H, rx: 10 }, g);
-    el('text', { x: n.x + 13, y: n.y + 21 }, g).textContent = n.t;
-    el('text', { class: 'sub', x: n.x + 13, y: n.y + 38 }, g).textContent = n.s;
+    const g = el('g', { class: 'node' + (n.hot ? ' hot wide' : '') });
+    el('rect', { x: n.x, y: n.y, width: n.w, height: n.h, rx: 10 }, g);
+    el('text', { x: n.x + pad, y: n.y + 21 }, g).textContent = n.t;
+    n.s.forEach((line, k) => (el('text', { class: 'sub', x: n.x + pad, y: n.y + 37 + k * 12 }, g).textContent = line));
   }
   if (reduced) return;
   [...wires, back].forEach((p, i) => {
     const dot = el('circle', { r: 3.4, class: p === back ? 'packet back' : 'packet' });
     el('animateMotion', { dur: `${2.2 + (i % 3) * 0.5}s`, begin: `${i * 0.35}s`, repeatCount: 'indefinite', path: p.getAttribute('d') }, dot);
   });
-})();
+}
+drawPipeline();
+sheet.addEventListener('change', drawPipeline);
 
 /* ------------------------------------------------------------- specimens */
 
@@ -223,8 +245,37 @@ kinds.addEventListener('click', (e) => {
   if (!b) return;
   kinds.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', x === b));
   jar.querySelectorAll('.sp').forEach((c) => (c.hidden = b.dataset.k !== 'all' && !PROJECTS[c.dataset.i].cat.includes(b.dataset.k)));
+  jar.scrollLeft = 0;
+  onJarScroll();
   measure();
   onScroll();
+});
+
+// On small screens the cards sit in one row. The card at the front lights up its creature in the sea above.
+const jarCount = $('#jarCount');
+function frontCard() {
+  const cards = [...jar.querySelectorAll('.sp:not([hidden])')];
+  const edge = jar.getBoundingClientRect().left + parseFloat(getComputedStyle(jar).paddingLeft);
+  let front = 0, least = Infinity;
+  cards.forEach((c, n) => {
+    const d = Math.abs(c.getBoundingClientRect().left - edge);
+    if (d < least) [least, front] = [d, n];
+  });
+  return [cards, front];
+}
+function onJarScroll() {
+  if (!sheet.matches) return;
+  const [cards, front] = frontCard();
+  jarCount.textContent = `${front + 1} / ${cards.length}`;
+  if (opened < 0 && cards[front]) dive?.highlight(Number(cards[front].dataset.i));
+}
+jar.addEventListener('scroll', onJarScroll, { passive: true });
+$('#jarNav').addEventListener('click', (e) => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  const [cards, front] = frontCard();
+  const to = cards[Math.min(cards.length - 1, Math.max(0, front + Number(b.dataset.step)))];
+  if (to) jar.scrollTo({ left: to.offsetLeft - parseFloat(getComputedStyle(jar).paddingLeft), behavior: reduced ? 'auto' : 'smooth' });
 });
 
 let opened = -1;
@@ -274,7 +325,7 @@ for (const type of ['pointerover', 'focusin']) {
     if (c) dive?.highlight(Number(c.dataset.i));
   });
 }
-jar.addEventListener('pointerleave', () => dive?.highlight(opened));
+jar.addEventListener('pointerleave', () => !sheet.matches && dive?.highlight(opened));
 dialog.addEventListener('click', (e) => {
   if (e.target === dialog) return dialog.close(); // a click on the backdrop
   const act = e.target.closest('[data-do]')?.dataset.do;
@@ -291,6 +342,7 @@ dialog.addEventListener('keydown', (e) => {
 dialog.addEventListener('close', () => {
   opened = -1;
   dive?.highlight(-1);
+  onJarScroll();
 });
 
 /* ------------------------------------------------------------- lettering */
@@ -313,7 +365,7 @@ const sound = $('#sound');
 sound.addEventListener('click', () => {
   const on = sound.getAttribute('aria-pressed') !== 'true';
   sound.setAttribute('aria-pressed', on);
-  sound.textContent = on ? 'Sound on' : 'Sound off';
+  $('#soundState').textContent = on ? 'on' : 'off';
   if (on) initAudio();
   setSound(on);
 });
@@ -332,6 +384,7 @@ $('#copy').addEventListener('click', async (e) => {
   setTimeout(() => (e.target.textContent = 'Copy email'), 2200);
 });
 $('#up').addEventListener('click', toTop);
+$('#sea').addEventListener('click', () => !root.classList.contains('prelaunch') && playCoda());
 
 /* ---------------------------------------------------------------- launch */
 
@@ -470,6 +523,7 @@ async function boot() {
   }
   measure();
   onScroll();
+  onJarScroll();
   await letterPlates();
   // the web fonts change how tall the text is, so measure again once they are in
   measure();

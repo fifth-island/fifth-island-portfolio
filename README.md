@@ -23,6 +23,8 @@ The site is a dive into the sea. Press *Drop the hydrophone* and a boat appears,
 
 The header has a *Hydrophone* console: press <kbd>/</kbd> and try `help`, `ls`, `dive tesla` or `coda 5R1`. Sound can be switched off.
 
+On phones the sea sits in its own frame at the top and the story scrolls in a sheet below it. Projects become one row to swipe through, and tapping the sea makes the whale click.
+
 ## Stack
 
 Plain HTML, CSS and ES-module JavaScript. No build step: GitHub Pages serves the files as they are (`.nojekyll` tells it not to run them through Jekyll). The sea is [three.js](https://threejs.org), and every model is made in code from a small kit of clay shapes, so there are no model or texture files.
