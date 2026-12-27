@@ -70,7 +70,8 @@ function drift(count, box, size, texture, color, seed, additive = false) {
 
 export function createDive(canvas, stops, specimenColors) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.75));
+  const small = window.innerWidth < 900;
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, small ? 1.5 : 1.75));
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -96,7 +97,7 @@ export function createDive(canvas, stops, specimenColors) {
   scene.add(hemi);
   const sun = new THREE.DirectionalLight('#fff2d9', 2.6);
   sun.castShadow = true;
-  sun.shadow.mapSize.set(2048, 2048);
+  sun.shadow.mapSize.set(small ? 1024 : 2048, small ? 1024 : 2048);
   Object.assign(sun.shadow.camera, { left: -17, right: 17, top: 17, bottom: -17, near: 1, far: 80 });
   sun.shadow.bias = -0.0006;
   sun.shadow.normalBias = 0.04;
@@ -246,20 +247,25 @@ export function createDive(canvas, stops, specimenColors) {
 
   /* ---- state ---- */
   let target = 0, p = 0, velocity = 0, launch = 0, reduced = false, within = 0;
-  let wide = true;
+  let wide = true, waterHex = '';
   const look = new THREE.Vector3(), pos = new THREE.Vector3(), tmp = new THREE.Vector3(), color = new THREE.Color();
   const dummy = new THREE.Object3D();
 
   function resize() {
-    const w = window.innerWidth, h = window.innerHeight;
+    // The stylesheet sizes the canvas: the whole window on wide screens, a frame at the top on narrow ones.
+    const w = canvas.clientWidth || window.innerWidth, h = canvas.clientHeight || window.innerHeight;
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
-    wide = w >= 900;
-    // On wide screens the story sits on the left, so the view is shifted to keep the scene on the right.
-    // On narrow ones it sits in a sheet at the bottom, so the view is wider and shifted up.
-    camera.fov = wide ? 32 : 50;
-    if (wide) camera.setViewOffset(w, h, -w * 0.17, 0, w, h);
-    else camera.setViewOffset(w, h, 0, h * 0.27, w, h);
+    wide = window.innerWidth >= 900;
+    if (wide) {
+      // the story sits on the left, so the view is shifted to keep the scene on the right
+      camera.fov = 32;
+      camera.setViewOffset(w, h, -w * 0.17, 0, w, h);
+    } else {
+      // whatever the frame's shape, fit a little over thirteen units across: one shelf and what stands on it
+      camera.clearViewOffset();
+      camera.fov = clamp((2 * Math.atan(6.7 / camera.aspect / 27) * 180) / PI, 28, 48);
+    }
     camera.updateProjectionMatrix();
   }
 
@@ -295,6 +301,9 @@ export function createDive(canvas, stops, specimenColors) {
     const u = clamp(-cy / STEP, 0, N - 2);
     const deep = clamp(u / (N - 2));
     waterAt(u, color);
+    // the page around the canvas takes its colour from the water at this depth
+    const hex = '#' + color.getHexString();
+    if (hex !== waterHex) document.documentElement.style.setProperty('--water', (waterHex = hex));
     scene.background.copy(SKY).lerp(color, below);
     scene.fog.color.copy(scene.background);
     scene.fog.density = lerp(0.006, lerp(0.017, 0.026, deep), below);
@@ -329,7 +338,7 @@ export function createDive(canvas, stops, specimenColors) {
     // the whale: waits under the boat, then leads the way down
     const lead = smoothstep(0.15, 0.75, p);
     const hx = look.x - (wide ? 4.5 : 2.4) + Math.sin(t * 0.21) * 0.9;
-    const hy = lerp(-3.0 + smoothstep(0.55, 1, launch) * 1.1, cy + (3.1 * pos.z) / 27 + Math.sin(t * 0.5) * 0.35, lead);
+    const hy = lerp(-3.0 + smoothstep(0.55, 1, launch) * 1.1, cy + ((wide ? 3.1 : 2.4) * pos.z) / 27 + Math.sin(t * 0.5) * 0.35, lead);
     whale.position.set(lerp(wide ? -1.3 : 2.6, hx, lead), hy, lerp(3.2, 2.2, lead));
     const dive = clamp(velocity * 0.9, -1, 1);
     nod = Math.max(0, nod - dt * 3);

@@ -29,7 +29,7 @@
       <a href="joao_resume.pdf">Resume</a>
       <button type="button" id="openConsole">Hydrophone</button>
       <a href="#contact">Contact</a>
-      <button type="button" id="sound" aria-pressed="true">Sound on</button>
+      <button type="button" id="sound" aria-pressed="true" aria-label="Sound"><span class="word">Sound </span><span class="glyph" aria-hidden="true">♪ </span><span id="soundState">on</span></button>
     </nav>
   </header>
 
@@ -60,9 +60,10 @@
       <p class="note">An AI copilot for wet labs. Smart glasses and a voice agent follow scientists through a protocol, and everything they capture becomes a record they can trust.</p>
       <figure class="slate pipe">
         <figcaption>From capture to record</figcaption>
-        <svg id="pipeline" viewBox="0 0 520 392" role="img" aria-labelledby="pipeTitle">
+        <svg id="pipeline" role="img" aria-labelledby="pipeTitle">
           <title id="pipeTitle">AR glasses, cameras and files, and a voice agent feed an append-only event log. A step attribution engine places every capture on the protocol step it happened in, and that fills protocol steps, AI reports and the registry. Step state flows back to the voice agent.</title>
         </svg>
+        <p class="fine" id="pipeKey" hidden>Dashed line: step state goes back to the voice agent.</p>
       </figure>
       <p class="note">Every photo, clip, OCR read and table lands on the protocol step it happened in. An append-only event log and interval matching do that, with capture times recovered from EXIF when they are missing.</p>
       <div class="pair">
@@ -146,6 +147,7 @@
       <p class="note">Each project is one of the creatures in the shoal: point at a card and its creature lights up. Open one for the pictures, the numbers and the links.</p>
       <div class="kinds" id="kinds" role="group" aria-label="Kind of project"></div>
       <div class="jar" id="jar"></div>
+      <p class="jar-nav" id="jarNav"><button type="button" data-step="-1" aria-label="Previous project">←</button><span id="jarCount">1 / 18</span><button type="button" data-step="1" aria-label="Next project">→</button></p>
     </section>
 
     <section class="stop" id="crossings" style="--accent:#ffc53d">

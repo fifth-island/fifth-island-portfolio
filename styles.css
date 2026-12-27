@@ -10,6 +10,8 @@
   --sun: #ffc53d;
   --accent: var(--coral);
   --below: 0; /* 0 above the water, 1 under it; set by the scene */
+  --water: #1c6b98; /* the colour of the water at the current depth; set by the scene */
+  --deep: color-mix(in srgb, var(--water) 46%, #03121c); /* that colour, darkened, for the sheet on small screens */
   --col: min(520px, 43vw);
   --gutter: clamp(18px, 5vw, 76px);
   color-scheme: dark;
@@ -86,6 +88,7 @@ h1, h2, h3, .mark, .slate > b, .motto, .launch-name, .drop strong, .sp strong {
 .bar nav a:hover, .bar nav button:hover { text-decoration: underline; text-underline-offset: 3px; }
 #sound { font: 500 calc(var(--ms) * 0.72rem) var(--mono); padding: 3px 8px; border: 1.5px solid var(--ink); border-radius: 99px; }
 #sound[aria-pressed='false'] { opacity: 0.55; }
+#sound .glyph, .descent, .jar-nav { display: none; }
 
 .gauge {
   position: fixed; z-index: 15; right: clamp(12px, 2.4vw, 30px); top: 16px; bottom: 16px;
@@ -321,28 +324,92 @@ h2 { font-size: calc(var(--ds) * clamp(2.2rem, 4.4vw, 3.5rem)); text-shadow: 0 2
 .console form { display: flex; gap: 8px; align-items: center; padding: 8px 12px; border-top: 1px solid rgba(159, 245, 208, 0.2); }
 .console input { flex: 1; min-width: 0; background: none; border: 0; outline: 0; color: var(--chalk); font: inherit; }
 
-/* ---------- small screens: the sea on top, the story in a sheet below ---------- */
+/* ---------- small screens: the sea in a frame at the top, the story in a sheet below ---------- */
 @media (max-width: 899px) {
-  :root { --gutter: 16px; --sheet: 44vh; }
+  :root { --gutter: 16px; --sheet: 43vh; }
+  @supports (height: 1dvh) { :root { --sheet: 43dvh; } }
   html, body { height: 100%; overflow: hidden; }
+  body { background: var(--deep); }
   .scrim { display: none; }
+  /* the canvas ends a little below the top of the sheet, which fades in over it */
+  #sea { inset: 0 0 auto 0; height: calc(var(--sheet) + 56px); }
   .story {
     position: fixed; inset: var(--sheet) 0 0 0; width: auto; margin: 0; padding: 0 var(--gutter);
     overflow-y: auto; overscroll-behavior: contain; scroll-behavior: smooth;
-    background: linear-gradient(rgba(5, 26, 40, 0), rgba(5, 26, 40, 0.86) 44px);
-    -webkit-mask-image: linear-gradient(transparent, #000 30px); mask-image: linear-gradient(transparent, #000 30px);
+    background: linear-gradient(transparent, var(--deep) 56px);
+    -webkit-mask-image: linear-gradient(transparent, #000 34px); mask-image: linear-gradient(transparent, #000 34px);
   }
   .prelaunch .story { overflow: hidden; }
-  .stop { min-height: 0; justify-content: flex-start; padding: 34px 0 40vh; }
-  .intro { min-height: 0; padding-top: 34px; color: var(--paper); }
-  .last { min-height: 0; padding-bottom: 28px; }
-  .porthole { width: 92px; height: 92px; }
-  .bar { width: calc(100vw - 2 * var(--gutter)); }
-  .gauge { top: 104px; bottom: calc(100vh - var(--sheet) + 8px); }
+  .stop { min-height: 0; justify-content: flex-start; padding: 40px 0 0; }
+  .intro { min-height: 0; padding-top: 40px; color: var(--paper); }
+  .last { min-height: 0; padding-bottom: 32px; }
+  h1 { font-size: calc(var(--ds) * 2.5rem); }
+  h2 { font-size: calc(var(--ds) * 2.1rem); }
+  .porthole { width: 84px; height: 84px; border-width: 6px; }
+
+  /* between two stops: the line you go down */
+  .descent {
+    display: flex; flex-direction: column; align-items: center; gap: 8px; height: 34vh; margin-top: 10px;
+    font: 500 calc(var(--ms) * 0.7rem) var(--mono); color: rgba(241, 239, 228, 0.62);
+  }
+  .descent::before, .descent::after { content: ''; flex: 1; border-left: 2px dashed rgba(241, 239, 228, 0.26); }
+  .descent b { font: var(--gauge-weight) 1.5rem / 1 var(--gauge); color: var(--chalk); }
+
+  /* one line of header, so the sea keeps its frame */
+  .bar { top: 10px; width: calc(100vw - 2 * var(--gutter)); padding: 8px 12px; flex-wrap: nowrap; }
+  .mark { font-size: calc(var(--ds) * 0.98rem); white-space: nowrap; }
+  .bar nav { flex-wrap: nowrap; gap: 12px; font-size: 0.86rem; }
+  #openConsole, #sound .word { display: none; }
+  #sound .glyph { display: inline; }
+  #sound { padding: 4px 10px; white-space: nowrap; }
+
+  /* the gauge shrinks to a readout and a thin scale down the side of the frame */
+  .gauge { top: 62px; right: 12px; bottom: auto; height: calc(var(--sheet) - 76px); gap: 2px; }
+  .readout { font-size: 1.55rem; }
+  .when { margin-bottom: 8px; }
+  .rail { padding-right: 3px; border-right-width: 1.5px; }
+  .rail a { pointer-events: none; margin-right: -8px; }
   .rail a span { display: none; }
+  .rail a::after { width: 6px; height: 6px; border: 0; }
+  .rail a.here::after { width: 10px; height: 10px; margin-right: -2px; box-shadow: 0 0 0 3px rgba(255, 106, 61, 0.3); }
+
+  .pair { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .slate { padding: 14px 13px 12px; }
+  .slate::before { right: 9px; top: 9px; width: 7px; height: 7px; }
+  .slate > b { font-size: calc(var(--ds) * 1.55rem); }
+  .pipe { padding: 14px 10px 12px; }
+  .pipe figcaption { padding-left: 4px; }
+  .pipe text { font-size: 12px; }
+  .pipe .wide text { font-size: 13px; }
+  .pipe text.sub, .pipe .wide text.sub { font-size: 9.5px; }
+
+  /* projects: one row you swipe through, with its creature glowing in the frame above */
+  .jar {
+    position: relative; display: flex; gap: 12px; margin: 0 calc(-1 * var(--gutter)); padding: 4px var(--gutter) 6px;
+    overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--gutter); scrollbar-width: none;
+  }
+  .jar::-webkit-scrollbar { display: none; }
+  .sp { flex: 0 0 76%; min-width: 0; scroll-snap-align: start; }
+  .sp:hover, .sp:focus-visible { transform: none; }
+  .sp-text > span { -webkit-line-clamp: 4; }
+  .jar-nav { display: flex; align-items: center; justify-content: center; gap: 18px; font: 500 calc(var(--ms) * 0.78rem) var(--mono); }
+  .jar-nav button { width: 40px; height: 40px; border-radius: 50%; border: 1.5px solid rgba(241, 239, 228, 0.4); background: rgba(18, 48, 63, 0.7); font-size: 1rem; }
+
   .console { bottom: 12px; right: 12px; }
+  .sheet { width: calc(100vw - 16px); max-height: 94vh; max-height: 94dvh; border-radius: 6px 18px 6px 18px; }
   .sheet-body { grid-template-columns: minmax(0, 1fr); padding: 16px 16px 18px; }
-  .gal { --gh: 36vh; }
+  .sheet-foot { padding: 10px 12px; }
+  .sheet-foot button { text-align: left; }
+  .sheet-foot button + button { text-align: right; }
+  .gal { --gh: 34vh; }
+}
+
+/* the narrowest phones: a tighter header */
+@media (max-width: 380px) {
+  .bar { padding: 8px 10px; }
+  .mark { font-size: calc(var(--ds) * 0.9rem); }
+  .bar nav { gap: 9px; font-size: 0.8rem; }
+  #sound { padding: 3px 8px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
